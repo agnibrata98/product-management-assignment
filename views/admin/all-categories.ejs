@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="description" content="">
+    <meta name="author" content="">
+
+    <title>SB Admin 2 - Dashboard</title>
+
+    <!-- Custom fonts for this template-->
+    <link href="/vendor/fontawesome-free/css/all.min.css" rel="stylesheet" type="text/css">
+    <link
+        href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i"
+        rel="stylesheet">
+
+    <!-- Custom styles for this template-->
+    <link href="/css/sb-admin-2.min.css" rel="stylesheet">
+
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.2.1/jquery.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+</head>
+
+<body id="page-top">
+
+    <!-- Page Wrapper -->
+    <div id="wrapper">
+
+        <!-- Sidebar -->
+        <%- include('../layouts/admin-sidebar.ejs')%>
+            <!-- End of Sidebar -->
+
+            <!-- Content Wrapper -->
+            <div id="content-wrapper" class="d-flex flex-column">
+
+                <!-- Main Content -->
+                <div id="content">
+
+                    <!-- top bar -->
+                    <%- include('../layouts/admin-navbar.ejs')%>
+                        <!-- top bar end -->
+
+
+                        <!-- Begin Page Content -->
+                        <div class="container-fluid">
+
+                            <div class="d-flex justify-content-between mb-3">
+                                <h3>All Categories</h3>
+                                <button class="btn btn-primary" data-toggle="modal" data-target="#createModal">
+                                    Add Category
+                                </button>
+                            </div>
+
+                            <table class="table table-bordered table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>Name</th>
+                                        <th>Slug</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <% categories.forEach((cat, index)=> { %>
+                                        <tr>
+                                            <td>
+                                                <%= index + 1 %>
+                                            </td>
+                                            <td>
+                                                <%= cat.name %>
+                                            </td>
+                                            <td>
+                                                <%= cat.slug %>
+                                            </td>
+                                            <td>
+                                                <button class="btn btn-warning btn-sm editBtn"
+                                                    data-id="<%= cat._id %>">Edit</button>
+                                                <button class="btn btn-danger btn-sm deleteBtn"
+                                                    data-id="<%= cat._id %>">Delete</button>
+                                            </td>
+                                        </tr>
+                                        <% }) %>
+                                </tbody>
+                            </table>
+
+
+                            <div class="modal fade" id="createModal" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Create Category</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <input id="createName" class="form-control" placeholder="Category Name">
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button class="btn btn-primary" id="saveCreate">Save</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+                            <div class="modal fade" id="editModal" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        <div class="modal-header">
+                                            <h5 class="modal-title">Edit Category</h5>
+                                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                        </div>
+                                        <div class="modal-body">
+                                            <input id="editName" class="form-control">
+                                            <input type="hidden" id="editId">
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button class="btn btn-success" id="saveEdit">Update</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+
+
+
+                        </div>
+                        <!-- /.container-fluid -->
+
+                </div>
+                <!-- End of Main Content -->
+
+                <!-- Footer -->
+                <%- include('../layouts/admin-footer.ejs')%>
+                    <!-- End of Footer -->
+
+            </div>
+            <!-- End of Content Wrapper -->
+
+    </div>
+    <!-- End of Page Wrapper -->
+
+    <!-- Scroll to Top Button-->
+    <a class="scroll-to-top rounded" href="#page-top">
+        <i class="fas fa-angle-up"></i>
+    </a>
+
+    <!-- Logout Modal-->
+    <%- include('../layouts/admin-modal.ejs') %>
+
+        <!-- Bootstrap core JavaScript-->
+        <script src="/vendor/jquery/jquery.min.js"></script>
+        <script src="/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+
+        <!-- Core plugin JavaScript-->
+        <script src="/vendor/jquery-easing/jquery.easing.min.js"></script>
+
+        <!-- Custom scripts for all pages-->
+        <script src="/js/sb-admin-2.min.js"></script>
+
+        <script>
+            // CREATE CATEGORY
+            $("#saveCreate").click(function () {
+                $.post("/category/create", { name: $("#createName").val() }, function (res) {
+                    if (res.status) {
+                        Swal.fire("Success", res.message, "success").then(() => location.reload());
+                    } else {
+                        Swal.fire("Error", res.message, "error");
+                    }
+                });
+            });
+
+            // OPEN EDIT MODAL
+            $(".editBtn").click(function () {
+                let id = $(this).data("id");
+
+                $.get(`/category/${id}`, function (res) {
+                    if (res.status) {
+                        $("#editId").val(res.category._id);
+                        $("#editName").val(res.category.name);
+                        $("#editModal").modal("show");
+                    }
+                });
+            });
+
+            // UPDATE CATEGORY
+            $("#saveEdit").click(function () {
+                let id = $("#editId").val();
+
+                $.post(`/category/update/${id}`, { name: $("#editName").val() }, function (res) {
+                    if (res.status) {
+                        Swal.fire("Updated", res.message, "success").then(() => location.reload());
+                    } else {
+                        Swal.fire("Error", res.message, "error");
+                    }
+                });
+            });
+
+            // DELETE CATEGORY
+            $(".deleteBtn").click(function () {
+                let id = $(this).data("id");
+
+                Swal.fire({
+                    title: "Are you sure?",
+                    text: "Category will be deleted!",
+                    icon: "warning",
+                    showCancelButton: true
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        $.post(`/category/delete/${id}`, {}, function (res) {
+                            if (res.status) {
+                                Swal.fire("Deleted!", res.message, "success").then(() => location.reload());
+                            }
+                        });
+                    }
+                });
+            });
+        </script>
+
+</body>
+
+</html>
